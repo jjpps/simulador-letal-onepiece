@@ -51,14 +51,14 @@ const PUZZLES = [
   gerado('10. Isca', 'São 2 blockers: decida quem eles vão parar. Escolha a hora do Unblockable.', 5000, 1, 6, [6000,3000], 0, ['5', '4u', '7', '2']),
   gerado('11. Sem sobras', 'Há um blocker no caminho. Escolha a hora do Unblockable.', 5000, 1, 10, [5000], 1, ['5', '2', '6u']),
   gerado('12. Linha fina', 'O Leader dele tem 6000.', 6000, 2, 9, [], 1, ['6', '4', '4', '7']),
-  gerado('13. Duas paredes', 'O Leader dele tem 6000. Double Attack também entrega 2 cartas de uma vez.', 6000, 1, 9, [], 3, ['5', '5', '2d', '5', '6d']),
-  gerado("14. Mão cheia", "O Leader dele tem 6000. São 2 blockers: decida quem eles vão parar. Escolha a hora do Unblockable.", 6000, 1, 9, [5000,3000], 1, ["6","5u","5d","4","3"]),
-  gerado('15. Ordem certa', 'O Leader dele tem 6000. São 2 blockers: decida quem eles vão parar. Escolha a hora do Unblockable.', 6000, 0, 5, [5000,6000], 1, ['5', '3u', '6', '3']),
-  gerado('16. Leader reforçado', 'O Leader dele tem 6000. Double Attack também entrega 2 cartas de uma vez. Escolha a hora do Unblockable.', 6000, 2, 9, [], 1, ['6', '2', '2u', '5d']),
-  gerado('17. Último DON!!', 'O Leader dele tem 6000. São 2 blockers: decida quem eles vão parar. Escolha a hora do Unblockable.', 6000, 0, 4, [5000,1000], 1, ['5', '4', '5', '5', '4u']),
-  gerado('18. Xeque', 'Há um blocker no caminho. Double Attack também entrega 2 cartas de uma vez.', 5000, 1, 10, [4000], 1, ['5', '3', '4d', '2']),
-  gerado('19. Tudo ou nada', 'Double Attack também entrega 2 cartas de uma vez.', 5000, 3, 8, [], 1, ['5', '2', '6', '7d', '4']),
-  gerado('20. Gear final', 'Há um blocker no caminho. Double Attack também entrega 2 cartas de uma vez.', 5000, 1, 6, [3000], 1, ['6', '6', '2', '3d', '3']),
+  gerado('13. Duas paredes', 'Todo atacante conta: não desperdice nenhum. Pense em qual ataque você quer ver bloqueado. Cuidado: Double Attack entrega 2 cartas de uma vez.', 6000, 1, 6, [5000], 1, ['5', '7', '5', '5d']),
+  gerado('14. Mão cheia', 'Todo atacante conta: não desperdice nenhum. Cuidado: Double Attack entrega 2 cartas de uma vez. Escolha a hora do Unblockable.', 5000, 3, 7, [], 0, ['6', '5', '4u', '4d']),
+  gerado('15. Ordem certa', 'Todo atacante conta: não desperdice nenhum. Pense em qual ataque você quer ver bloqueado. Cuidado: Double Attack entrega 2 cartas de uma vez.', 6000, 1, 7, [3000], 1, ['6', '5', '7d', '3d']),
+  gerado('16. Leader reforçado', 'Todo atacante conta: não desperdice nenhum. Pense em qual ataque você quer ver bloqueado. Cuidado: Double Attack entrega 2 cartas de uma vez. Escolha a hora do Unblockable.', 6000, 2, 7, [5000], 0, ['6', '5u', '5d', '6u']),
+  gerado('17. Último DON!!', 'Todo atacante conta: não desperdice nenhum. Pense em qual ataque você quer ver bloqueado. Escolha a hora do Unblockable.', 5000, 2, 5, [3000], 0, ['6', '3u', '5u', '5', '4']),
+  gerado('18. Xeque', 'Todo atacante conta: não desperdice nenhum. Pense em qual ataque você quer ver bloqueado. Cuidado: Double Attack entrega 2 cartas de uma vez. Escolha a hora do Unblockable.', 5000, 1, 8, [6000], 2, ['5', '5u', '4d', '6d']),
+  gerado('19. Tudo ou nada', 'Todo atacante conta: não desperdice nenhum. Pense em qual ataque você quer ver bloqueado. Cuidado: Double Attack entrega 2 cartas de uma vez.', 5000, 1, 10, [3000], 2, ['6', '4d', '4', '4d']),
+  gerado('20. Gear final', 'Todo atacante conta: não desperdice nenhum. São 2 blockers: decida quem eles vão parar. Cuidado: Double Attack entrega 2 cartas de uma vez. Escolha a hora do Unblockable.', 5000, 1, 8, [5000,5000], 1, ['6', '5u', '6', '5d']),
 ];
 
 // Desafio diário: o #1 é o dia do lançamento, e o próximo libera às 23:59 (hora local).
