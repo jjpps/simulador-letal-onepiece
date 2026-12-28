@@ -59,6 +59,16 @@ const PUZZLES = [
   gerado('18. Xeque', 'Todo atacante conta: não desperdice nenhum. Pense em qual ataque você quer ver bloqueado. Cuidado: Double Attack entrega 2 cartas de uma vez. Escolha a hora do Unblockable.', 5000, 1, 8, [6000], 2, ['5', '5u', '4d', '6d']),
   gerado('19. Tudo ou nada', 'Todo atacante conta: não desperdice nenhum. Pense em qual ataque você quer ver bloqueado. Cuidado: Double Attack entrega 2 cartas de uma vez.', 5000, 1, 10, [3000], 2, ['6', '4d', '4', '4d']),
   gerado('20. Gear final', 'Todo atacante conta: não desperdice nenhum. São 2 blockers: decida quem eles vão parar. Cuidado: Double Attack entrega 2 cartas de uma vez. Escolha a hora do Unblockable.', 5000, 1, 8, [5000,5000], 1, ['6', '5u', '6', '5d']),
+  gerado('21. Novo Mundo', 'Há um blocker no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 2, 10, [4000], 1, ['6', '4d', '4d', '4u']),
+  gerado('22. Cerco reforçado', 'São 2 blockers no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 1, 6, [6000,5000], 1, ['5', '3', '3', '5u', '5']),
+  gerado('23. Haki', 'São 2 blockers no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 1, 6, [3000,5000], 1, ['6', '4d', '5u', '4', '3']),
+  gerado('24. Sem margem', 'Há um blocker no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 2, 9, [5000], 2, ['5', '5d', '7d', '6d']),
+  gerado('25. Tempestade', 'São 2 blockers no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 1, 10, [3000,5000], 1, ['5', '6d', '7d', '6']),
+  gerado('26. Fortaleza', 'São 2 blockers no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 2, 5, [6000,5000], 0, ['6', '5d', '6', '4d', '6']),
+  gerado('27. Xeque duplo', 'São 2 blockers no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 2, 5, [5000,5000], 0, ['6', '5d', '4u', '6', '5d']),
+  gerado('28. Última cartada', 'São 2 blockers no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 1, 10, [6000,5000], 1, ['5', '7', '4u', '4']),
+  gerado('29. Yonko', 'Há um blocker no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 2, 5, [4000], 3, ['5', '5', '7d', '6d', '7d']),
+  gerado('30. Rei do lethal', 'São 2 blockers no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 2, 5, [6000,6000], 0, ['6', '4', '7u', '5d', '6']),
 ];
 
 // Desafio diário: o #1 é o dia do lançamento, e o próximo libera às 23:59 (hora local).
@@ -67,7 +77,7 @@ function numeroDoDia(agora) {
   const d = new Date(agora.getTime() + 60000);
   return Math.max(1, (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - INICIO) / 86400000 + 1);
 }
-// ponytail: depois do #20 a lista se repete; gerar mais puzzles quando isso incomodar.
+// ponytail: depois do último a lista se repete; gerar mais puzzles quando isso incomodar.
 const puzzleDoDia = (n) => PUZZLES[(n - 1) % PUZZLES.length];
 
 if (typeof module !== 'undefined') module.exports = Object.assign(PUZZLES, { numeroDoDia, puzzleDoDia, INICIO });

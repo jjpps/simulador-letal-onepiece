@@ -30,7 +30,7 @@ assert(!vence(comprou));
 for (const p of PUZZLES) assert(p.estado.don <= 10, `mais de 10 DON!!: ${p.titulo}`);
 for (const p of PUZZLES) assert(p.estado.counters.every((c) => c === 2000), `não é o pior caso: ${p.titulo}`);
 for (const p of PUZZLES) assert(vence(p.estado), `sem solução: ${p.titulo}`);
-assert.strictEqual(PUZZLES.length, 20);
+assert.strictEqual(PUZZLES.length, 30);
 // desafio novo às 23:59 do horário local
 const { numeroDoDia } = PUZZLES;
 assert.strictEqual(numeroDoDia(new Date(2026, 11, 28, 12)), 1);
