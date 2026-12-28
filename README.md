@@ -1,4 +1,4 @@
-# Treino de lethal (One Piece TCG)
+# OP TCG Lethabel
 
 Jogue: https://jjpps.github.io/simulador-letal-onepiece/
 
