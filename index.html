@@ -50,6 +50,38 @@
   .timeline li { margin-bottom: 8px; }
   .timeline pre { font: inherit; font-size: .85rem; }
   @media (max-width: 800px) { .mesa { grid-template-columns: 1fr; } .timeline { position: static; max-height: none; } }
+  dialog { background: #16203a; color: inherit; border: 2px solid #f2c14e; border-radius: 14px; padding: 20px; width: min(320px, 90vw); box-sizing: border-box; text-align: center; box-shadow: 0 20px 50px #000c; }
+  dialog::backdrop { background: #000a; backdrop-filter: blur(3px); }
+  dialog h2 { margin: 0 0 8px; color: #ffe08a; }
+  dialog .acoes button { flex: 1; min-height: 44px; }
+  .qtd { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+  .qtd button, .qtd input { min-height: 48px; font-size: 1.3rem; text-align: center; }
+  .qtd button { width: 56px; }
+  .qtd input { width: 80px; border-radius: 6px; border: 1px solid #ffffff40; background: #0d1220; color: inherit; }
+  dialog [value=ok] { background: #d18b12; color: #201500; font-weight: 700; }
+  .confete { position: fixed; bottom: -20px; width: 9px; height: 15px; pointer-events: none; z-index: 10; }
+  button, select { touch-action: manipulation; } /* sem zoom no toque duplo */
+  /* celular: 4 cartas por linha e botões com altura de toque */
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    header label, header select { width: 100%; }
+    .campo { padding: 8px; }
+    .fileira { gap: 6px; }
+    .carta { width: 76px; height: 108px; padding: 3px; border-width: 2px; border-radius: 7px; }
+    .poder { font-size: 1rem; }
+    .nome { font-size: .62rem; }
+    .tags span { font-size: .5rem; padding: 1px 2px; }
+    .donzinho { font-size: .6rem; }
+    .slot { width: 76px; }
+    .slot button { min-height: 40px; font-size: .72rem; padding: 2px; }
+    .contadores { gap: 4px; }
+    .contadores span { font-size: .8rem; padding: 3px 8px; }
+    #don { gap: 3px; }
+    #don i { width: 24px; height: 24px; font-size: .5rem; }
+    #don b { width: 100%; text-align: center; }
+    .acoes button { flex: 1; min-height: 44px; }
+    #inicio h1 { font-size: 1.7rem; }
+  }
 </style>
 </head>
 <body>
@@ -91,6 +123,22 @@
 </aside>
 </main>
 </div>
+
+<dialog id="confirmar">
+  <form method="dialog">
+    <h2>Anexar DON!!</h2>
+    <div class="qtd">
+      <button type="button" id="menos" aria-label="Um DON!! a menos">−</button>
+      <input id="qtd" type="number" inputmode="numeric" min="1" step="1" required aria-label="Quantidade de DON!!">
+      <button type="button" id="mais" aria-label="Um DON!! a mais">+</button>
+    </div>
+    <p id="confirmar-texto"></p>
+    <div class="acoes">
+      <button type="button" id="cancelar">Cancelar</button>
+      <button value="ok">Anexar</button>
+    </div>
+  </form>
+</dialog>
 
 <script src="solver.js"></script>
 <script src="puzzles.js"></script>
@@ -178,10 +226,10 @@ function desenhar() {
     const c = carta(i ? 'character' : 'leader', a.nome.replace(/ \(.*\)/, ''), a.p, tags, a.don);
     if (a.rested) c.className += ' rested';
     const slot = el('div', 'slot', '', c);
-    for (const [tipo, rotulo, classe] of [['atk', 'Atacar', 'atacar'], ['don', '+1 DON!!', '']]) {
+    for (const [tipo, rotulo, classe] of [['atk', 'Atacar', 'atacar'], ['don', 'Anexar DON!!', '']]) {
       const b = el('button', classe, rotulo);
       b.disabled = !possiveis.some((ac) => ac.tipo === tipo && ac.i === i);
-      b.onclick = () => jogar(tipo, i);
+      b.onclick = () => (tipo === 'don' ? pedirConfirmacao(i) : jogar(tipo, i));
       slot.append(b);
     }
     return slot;
@@ -194,6 +242,52 @@ function desenhar() {
   $('status').textContent = s.venceu ? mensagemVitoria()
     : vence(s) ? ''
     : 'O lethal não é mais possível. Reinicie e tente outra linha.';
+}
+
+// DON!! anexado não volta. O input (min/max) barra quantidades fora do limite.
+function pedirConfirmacao(i) {
+  const a = estado.atk[i];
+  const modal = $('confirmar');
+  const campo = $('qtd');
+  campo.max = estado.don;
+  campo.value = 1;
+  const previa = () => {
+    const n = Number(campo.value);
+    $('confirmar-texto').textContent = campo.validity?.valid === false
+      ? `Escolha de 1 a ${estado.don}.`
+      : `${a.nome}: ${a.p} → ${a.p + n * 1000} (${estado.don} DON!! disponíveis)`;
+  };
+  campo.oninput = previa;
+  $('menos').onclick = () => { campo.stepDown(); previa(); };
+  $('mais').onclick = () => { campo.stepUp(); previa(); };
+  $('cancelar').onclick = () => modal.close();
+  previa();
+  modal.returnValue = ''; // Esc e Cancelar fecham sem anexar
+  modal.onclose = () => {
+    if (modal.returnValue !== 'ok') return;
+    for (let n = Number(campo.value); n > 0 && estado.don > 0; n--) jogar('don', i);
+  };
+  modal.showModal();
+}
+
+// Confetes sobem da borda de baixo e caem um pouco antes de sumir.
+function soltarConfetes() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cores = ['#f2c14e', '#c8374a', '#2f7fd1', '#3d9b6b', '#ffffff'];
+  for (let n = 0; n < 150; n++) {
+    const c = el('div', 'confete', '');
+    c.style.left = `${Math.random() * 100}vw`;
+    c.style.background = cores[n % cores.length];
+    document.body.append(c);
+    const x = (Math.random() - 0.5) * 200;
+    const topo = -(0.4 + Math.random() * 0.6) * innerHeight;
+    c.animate([
+      { transform: 'translate(0, 0) rotate(0)', opacity: 1, easing: 'cubic-bezier(.2, .8, .4, 1)' },
+      { transform: `translate(${x}px, ${topo}px) rotate(540deg)`, opacity: 1, offset: 0.65, easing: 'ease-in' },
+      { transform: `translate(${x * 1.3}px, ${topo + 150}px) rotate(900deg)`, opacity: 0 },
+    ], { duration: 1800 + Math.random() * 1200, delay: Math.random() * 300, fill: 'backwards' })
+      .onfinish = () => c.remove();
+  }
 }
 
 function jogar(tipo, i) {
@@ -209,6 +303,7 @@ function jogar(tipo, i) {
   salvar();
   if (primeiraVitoria) listar();
   desenhar();
+  if (estado.venceu) soltarConfetes();
 }
 
 // Linha vencedora a partir do puzzle inicial, com o oponente respondendo como no jogo.
