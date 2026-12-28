@@ -8,9 +8,11 @@ const puzzle = (titulo, dica, e) => ({
 });
 
 // '6d' = 6000 com Double Attack; '5u' = 5000 Unblockable. O primeiro é o Leader.
-const gerado = (titulo, dica, leader, life, don, blockers, cartas, atks) =>
+const gerado = (titulo, dica, leader, life, don, blockers, cartas, atks, donOp = 0) =>
   puzzle(titulo, dica, {
     leader, life, don, blockers: blockers.map((p) => ({ p })), counters: mao(cartas),
+    // a chave só existe quando há evento, para não invalidar o progresso salvo dos outros
+    ...(donOp ? { donOp } : {}),
     atk: atks.map((c, i) => {
       const extra = c.endsWith('d') ? { da: true } : c.endsWith('u') ? { unb: true } : {};
       const tag = extra.da ? ' (Double Attack)' : extra.unb ? ' (Unblockable)' : '';
@@ -69,10 +71,21 @@ const PUZZLES = [
   gerado('28. Última cartada', 'São 2 blockers no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 1, 10, [6000,5000], 1, ['5', '7', '4u', '4']),
   gerado('29. Yonko', 'Há um blocker no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 2, 5, [4000], 3, ['5', '5', '7d', '6d', '7d']),
   gerado('30. Rei do lethal', 'São 2 blockers no caminho. Planeje a ordem antes de gastar o primeiro DON!!.', 5000, 2, 5, [6000,6000], 0, ['6', '4', '7u', '5d', '6']),
+  gerado('31. Resposta armada', 'O oponente tem DON!! ativo. Faça ele gastar antes do golpe final.', 5000, 1, 7, [3000], 2, ['6', '6', '6', '5', '4d'], 2),
+  gerado('32. Mana aberta', 'O oponente tem DON!! ativo. Faça ele gastar antes do golpe final.', 5000, 1, 9, [4000], 2, ['6', '6', '5', '4u'], 1),
+  gerado('33. Contra-ataque', 'O oponente tem DON!! ativo. Faça ele gastar antes do golpe final.', 5000, 3, 9, [], 1, ['6', '7', '6d', '7'], 1),
+  gerado('34. Armadilha', 'O oponente tem DON!! ativo. Faça ele gastar antes do golpe final.', 5000, 1, 7, [4000], 2, ['5', '3d', '6u', '3', '6d'], 2),
+  gerado('35. Blefe', 'O oponente tem DON!! ativo. Faça ele gastar antes do golpe final.', 5000, 1, 5, [5000,5000], 1, ['5', '5u', '4d', '5', '5d'], 1),
+  gerado('36. Duas respostas', 'O oponente tem DON!! ativo. Faça ele gastar antes do golpe final.', 5000, 2, 6, [3000], 1, ['6', '5', '7', '7', '6d'], 1),
+  gerado('37. Isca de evento', 'O oponente tem DON!! ativo. Faça ele gastar antes do golpe final.', 5000, 2, 10, [], 3, ['5', '6d', '7u', '6d'], 2),
+  gerado('38. Seque o DON!!', 'O oponente tem DON!! ativo. Faça ele gastar antes do golpe final.', 5000, 1, 6, [4000,5000], 1, ['6', '6d', '4', '5u', '4d'], 2),
+  gerado('39. Imperador', 'O oponente tem DON!! ativo. Faça ele gastar antes do golpe final.', 5000, 1, 6, [6000,4000], 1, ['6', '7', '5u', '3d', '5'], 1),
+  gerado('40. Lethabel', 'O oponente tem DON!! ativo. Faça ele gastar antes do golpe final.', 5000, 1, 7, [3000,3000], 1, ['5', '7', '3d', '4u', '5'], 2),
 ];
 
-// Desafio diário: o #1 é o dia do lançamento, e o próximo libera às 23:59 (hora local).
-const INICIO = Date.UTC(2026, 11, 28);
+// Desafio diário: o próximo libera às 23:59 (hora local).
+// INICIO é 9 dias antes do lançamento (28/12/2026), que assim já abre com 10 desafios.
+const INICIO = Date.UTC(2026, 11, 19);
 function numeroDoDia(agora) {
   const d = new Date(agora.getTime() + 60000);
   return Math.max(1, (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - INICIO) / 86400000 + 1);

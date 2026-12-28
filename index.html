@@ -57,7 +57,6 @@
   .timeline { margin-top: 10px; max-height: calc(100vh - 40px); overflow-y: auto; position: sticky; top: 10px; }
   .timeline ol { padding-left: 20px; font-size: .9rem; }
   .timeline li { margin-bottom: 8px; }
-  .timeline pre { font: inherit; font-size: .85rem; }
   @media (max-width: 800px) { .mesa { grid-template-columns: 1fr; } .timeline { position: static; max-height: none; } }
   dialog { background: #16203a; color: inherit; border: 2px solid #f2c14e; border-radius: 14px; padding: 20px; width: min(320px, 90vw); box-sizing: border-box; text-align: center; box-shadow: 0 20px 50px #000c; }
   dialog::backdrop { background: #000a; backdrop-filter: blur(3px); }
@@ -122,13 +121,12 @@
 <p id="status" role="status"></p>
 <div class="acoes">
   <button id="reiniciar">Reiniciar</button>
-  <button id="solucao">Ver solução</button>
+  <button id="proximo">Próximo</button>
 </div>
 </div>
 <aside class="campo timeline">
   <h2>Timeline</h2>
   <ol id="log" aria-live="polite"></ol>
-  <pre id="resposta" style="white-space: pre-wrap"></pre>
 </aside>
 </main>
 </div>
@@ -193,8 +191,11 @@ function listar() {
 }
 
 const descreverDefesa = (d) =>
-  [d.bloq >= 0 ? 'bloqueou' : '', d.usados.length ? `counter ${d.usados.join(' + ')}` : '']
-    .filter(Boolean).join(' e ') || 'não defendeu';
+  [
+    d.bloq >= 0 ? 'bloqueou' : '',
+    d.usados.length ? `counter ${d.usados.join(' + ')}` : '',
+    ...Array(d.eventos || 0).fill('evento +4000 (1 DON!!)'),
+  ].filter(Boolean).join(' e ') || 'não defendeu';
 
 function el(tag, classe, texto, ...filhos) {
   const e = document.createElement(tag);
@@ -220,10 +221,14 @@ function mensagemVitoria() {
 
 function desenhar() {
   const s = estado;
+  // o próximo só existe se já foi liberado
+  $('proximo').disabled = dia >= Math.max(hoje, ultimo);
   $('oponente').replaceChildren(
     el('span', '', `❤️ Life ${s.life}`),
     el('span', '', `✋ Cartas na mão: ${s.counters.length}`),
-    el('span', '', `🛡️ Blockers: ${s.blockers.length}`));
+    el('span', '', `🛡️ Blockers: ${s.blockers.length}`),
+    // só nos desafios em que o oponente começa com DON!! ativo
+    ...('donOp' in puzzleDoDia(dia).estado ? [el('span', '', `🟡 DON!! ativos: ${s.donOp}`)] : []));
   $('mesa-rival').replaceChildren(
     carta('leader', 'Leader rival', s.leader),
     ...s.blockers.map((b) => carta('blocker', 'Character', b.p, ['BLOCKER'])),
@@ -315,24 +320,6 @@ function jogar(tipo, i) {
   if (estado.venceu) soltarConfetes();
 }
 
-// Linha vencedora a partir do puzzle inicial, com o oponente respondendo como no jogo.
-function linhaVencedora(s) {
-  const passos = [];
-  while (!s.venceu) {
-    const ac = jogadaVencedora(s);
-    const a = s.atk[ac.i];
-    if (ac.tipo === 'don') {
-      passos.push(`+1 DON!! em ${a.nome} (${a.p + 1000})`);
-      s = anexarDon(s, ac.i);
-    } else {
-      const d = responder(s, ac.i);
-      passos.push(`Atacar com ${a.nome} (${a.p}): oponente ${descreverDefesa(d)}`);
-      s = atacar(s, ac.i, d);
-    }
-  }
-  return passos.map((p, n) => `${n + 1}. ${p}`).join('\n');
-}
-
 // Comando de console: libera os desafios futuros até recarregar a página.
 function liberarTodos() {
   ultimo = PUZZLES.length;
@@ -347,7 +334,6 @@ function carregar() {
   estado = s ? s.estado : p.estado;
   $('dica').textContent = p.dica;
   $('log').replaceChildren(...(s ? s.log : []).map(item));
-  $('resposta').textContent = '';
   desenhar();
 }
 
@@ -359,12 +345,12 @@ $('lista').onchange = carregar;
 $('reiniciar').onclick = () => {
   estado = puzzleDoDia(dia).estado;
   $('log').replaceChildren();
-  $('resposta').textContent = '';
   salvar();
   desenhar();
 };
-$('solucao').onclick = () => {
-  $('resposta').textContent = linhaVencedora(puzzleDoDia(dia).estado);
+$('proximo').onclick = () => {
+  $('lista').value = dia + 1;
+  carregar();
 };
 // com a página aberta na virada do dia, o desafio novo aparece na lista
 setInterval(() => { if (numeroDoDia(new Date()) !== hoje) listar(); }, 30000);
