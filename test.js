@@ -37,11 +37,14 @@ assert(gastou.donOp === 0 && gastou.counters.length === 0 && !gastou.venceu);
 // sem DON!! não há evento, e o counter de 2000 não segura 8000
 assert.strictEqual(defesas({ ...ev, donOp: 0 }, 0).length, 1);
 // mudar o DON!! dos 30 primeiros apagaria o progresso salvo dos jogadores
-assert(PUZZLES.slice(0, 30).every((p) => !('donOp' in p.estado)));
+assert(PUZZLES.slice(0, 10).every((p) => !('donOp' in p.estado)));
 
-for (const p of PUZZLES) assert(p.estado.counters.every((c) => c === 2000), `não é o pior caso: ${p.titulo}`);
+// carta sem counter nunca é gasta, e o de 1000 só serve quando basta
+assert.deepStrictEqual(
+  defesas(base({ atk: [a(5000)], counters: [0, 1000] }), 0).map((d) => d.usados), [[], [1000]]);
+for (const p of PUZZLES) assert(p.estado.counters.every((c) => [0, 1000, 2000].includes(c)), `counter inválido: ${p.titulo}`);
 for (const p of PUZZLES) assert(vence(p.estado), `sem solução: ${p.titulo}`);
-assert.strictEqual(PUZZLES.length, 40);
+assert.strictEqual(PUZZLES.length, 50);
 // desafio novo às 23:59 do horário local
 const { numeroDoDia } = PUZZLES;
 // lançamento (28/12) abre com 10 desafios

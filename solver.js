@@ -40,6 +40,7 @@ function defesas(s, i) {
       const base = bloq < 0 ? s.leader : s.blockers[bloq].p;
       for (let mask = 0; mask < 1 << resto.length; mask++) {
         const usados = resto.filter((_, k) => mask & (1 << k));
+        if (usados.includes(0)) continue; // carta sem counter não se joga
         const total = usados.reduce((x, y) => x + y, eventos * EVENTO);
         if (total) {
           if (base + total <= a.p) continue;

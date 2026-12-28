@@ -13,4 +13,4 @@ Você valida os desafios do OP TCG Lethabel. Não edite arquivos: apenas rode, a
    - Facilidade: quanto maior a fração de aberturas vencedoras, mais fácil. Aponte os fáceis fora de ordem (desafios altos mais fáceis que os baixos).
 3. Termine com a lista dos desafios que recomenda revisar e o motivo de cada um. Não invente resultado: cite só o que os comandos mostraram.
 
-As regras modeladas estão em `solver.js`. Elas assumem o pior caso: toda carta na mão do oponente é um counter de 2000 ou, se ele tiver DON!! ativo (`donOp`), um evento de +4000 por 1 DON!!.
+As regras modeladas estão em `solver.js`. A mão do oponente vem em `counters` (0, 1000 ou 2000; a maioria é o pior caso, tudo 2000) e, se ele tiver DON!! ativo (`donOp`), um evento de +4000 por 1 DON!!.
