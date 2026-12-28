@@ -104,7 +104,7 @@
   <h1>OP TCG Lethabel</h1>
   <label>Desafio: <select id="lista"></select></label>
 </header>
-<p><small>Um desafio novo por dia, às 23:59. Os anteriores ficam na lista para jogar ou refazer.</small></p>
+<p><small>Um desafio novo por dia, às 23:59. Vença um desafio para abrir o próximo; os vencidos podem ser refeitos.</small></p>
 <p id="dica" class="dica"></p>
 <main class="mesa">
 <div>
@@ -178,6 +178,15 @@ function item(texto) {
   return li;
 }
 
+// Só abre o próximo quem venceu o anterior (liberarTodos() pula a trava, para testes).
+const liberado = (n) => n === 1 || n <= ultimo || Boolean(salvo[n - 1]?.resolvido || salvo[n]?.resolvido);
+
+function primeiroPendente() {
+  const total = numeroDoDia(new Date());
+  for (let n = 1; n < total; n++) if (!salvo[n]?.resolvido) return n;
+  return total;
+}
+
 function listar() {
   hoje = numeroDoDia(new Date());
   const total = Math.max(hoje, ultimo);
@@ -185,7 +194,10 @@ function listar() {
     const n = total - k;
     const data = new Date(INICIO + (n - 1) * 86400000).toLocaleDateString('pt-BR', { timeZone: 'UTC', day: '2-digit', month: '2-digit' });
     const nome = puzzleDoDia(n).titulo.replace(/^\d+\. /, '');
-    return new Option(`${salvo[n]?.resolvido ? '✅ ' : ''}#${n} · ${data} · ${nome}`, n);
+    const marca = salvo[n]?.resolvido ? '✅ ' : liberado(n) ? '' : '🔒 ';
+    const opcao = new Option(`${marca}#${n} · ${data} · ${nome}`, n);
+    opcao.disabled = !liberado(n);
+    return opcao;
   }));
   $('lista').value = dia;
 }
@@ -216,13 +228,13 @@ function carta(tipo, nome, poder, tags = [], don = 0) {
 function mensagemVitoria() {
   return dia === hoje || salvo[hoje]?.resolvido
     ? 'Lethal! Você venceu. Volte amanhã para pegar um novo desafio (libera às 23:59).'
-    : `Lethal! Você venceu. O desafio de hoje (#${hoje}) ainda está esperando na lista.`;
+    : `Lethal! Você venceu. Toque em Próximo para seguir até o desafio de hoje (#${hoje}).`;
 }
 
 function desenhar() {
   const s = estado;
-  // o próximo só existe se já foi liberado
-  $('proximo').disabled = dia >= Math.max(hoje, ultimo);
+  // o próximo precisa já ter saído e o atual precisa ter sido vencido
+  $('proximo').disabled = dia >= Math.max(hoje, ultimo) || !liberado(dia + 1);
   $('oponente').replaceChildren(
     el('span', '', `❤️ Life ${s.life}`),
     el('span', '', `✋ Cartas na mão: ${s.counters.length}`),
@@ -324,6 +336,7 @@ function jogar(tipo, i) {
 function liberarTodos() {
   ultimo = PUZZLES.length;
   listar();
+  desenhar();
   return `${ultimo} desafios liberados na lista.`;
 }
 
@@ -355,7 +368,7 @@ $('proximo').onclick = () => {
 // com a página aberta na virada do dia, o desafio novo aparece na lista
 setInterval(() => { if (numeroDoDia(new Date()) !== hoje) listar(); }, 30000);
 
-dia = numeroDoDia(new Date());
+dia = primeiroPendente();
 listar();
 carregar();
 </script>
