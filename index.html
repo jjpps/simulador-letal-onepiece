@@ -39,6 +39,11 @@
   #status { font-weight: bold; min-height: 1.5em; text-align: center; font-size: 1.1rem; }
   .acoes { display: flex; gap: 8px; justify-content: center; }
   small { color: #b8c0d8; }
+  [hidden] { display: none !important; }
+  #inicio { min-height: 90vh; display: flex; flex-direction: column; gap: 20px; align-items: center; justify-content: center; text-align: center; }
+  #inicio img { width: 180px; border-radius: 12px; box-shadow: 0 10px 30px #000a; }
+  #inicio h1 { font-size: 2.2rem; }
+  #jogar { font-size: 1.2rem; font-weight: 700; padding: 14px 28px; background: #a3293b; }
   .mesa { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
   .timeline { margin-top: 10px; max-height: calc(100vh - 40px); overflow-y: auto; position: sticky; top: 10px; }
   .timeline ol { padding-left: 20px; font-size: .9rem; }
@@ -48,6 +53,13 @@
 </style>
 </head>
 <body>
+<section id="inicio">
+  <img src="back-character.webp" alt="">
+  <h1>OP TCG Lethabel</h1>
+  <p>Um desafio de lethal por dia. Você consegue fechar o jogo?</p>
+  <button id="jogar">Jogar OPTCG Lethabel</button>
+</section>
+<div id="jogo" hidden>
 <header>
   <h1>OP TCG Lethabel</h1>
   <label>Desafio: <select id="lista"></select></label>
@@ -78,6 +90,7 @@
   <pre id="resposta" style="white-space: pre-wrap"></pre>
 </aside>
 </main>
+</div>
 
 <script src="solver.js"></script>
 <script src="puzzles.js"></script>
@@ -86,6 +99,7 @@ const $ = (id) => document.getElementById(id);
 let estado;
 let dia;
 let hoje;
+let ultimo = 0; // maior desafio liberado pelo console
 
 // Progresso salvo no navegador: { [dia]: { chave, estado, log, resolvido } }
 const CHAVE_SALVA = 'letal:v1';
@@ -111,8 +125,9 @@ function item(texto) {
 
 function listar() {
   hoje = numeroDoDia(new Date());
-  $('lista').replaceChildren(...Array.from({ length: hoje }, (_, k) => {
-    const n = hoje - k;
+  const total = Math.max(hoje, ultimo);
+  $('lista').replaceChildren(...Array.from({ length: total }, (_, k) => {
+    const n = total - k;
     const data = new Date(INICIO + (n - 1) * 86400000).toLocaleDateString('pt-BR', { timeZone: 'UTC', day: '2-digit', month: '2-digit' });
     const nome = puzzleDoDia(n).titulo.replace(/^\d+\. /, '');
     return new Option(`${salvo[n]?.resolvido ? '✅ ' : ''}#${n} · ${data} · ${nome}`, n);
@@ -138,6 +153,12 @@ function carta(tipo, nome, poder, tags = [], don = 0) {
     el('div', 'tags', '', ...tags.map((x) => el('span', '', x))),
     el('div', 'donzinho', don ? `+${don} DON!!` : ''),
     el('div', 'nome', nome));
+}
+
+function mensagemVitoria() {
+  return dia === hoje || salvo[hoje]?.resolvido
+    ? 'Lethal! Você venceu. Volte amanhã para pegar um novo desafio (libera às 23:59).'
+    : `Lethal! Você venceu. O desafio de hoje (#${hoje}) ainda está esperando na lista.`;
 }
 
 function desenhar() {
@@ -170,7 +191,7 @@ function desenhar() {
   $('don').title = `DON!! disponível: ${s.don} de no máximo 10`;
   $('don').replaceChildren(...Array.from({ length: 10 }, (_, n) => el('i', n < s.don ? 'cheio' : '', 'DON')),
     el('b', '', ` ${s.don} ${s.don === 1 ? 'disponível' : 'disponíveis'}`));
-  $('status').textContent = s.venceu ? 'Lethal! Você venceu.'
+  $('status').textContent = s.venceu ? mensagemVitoria()
     : vence(s) ? ''
     : 'O lethal não é mais possível. Reinicie e tente outra linha.';
 }
@@ -208,6 +229,13 @@ function linhaVencedora(s) {
   return passos.map((p, n) => `${n + 1}. ${p}`).join('\n');
 }
 
+// Comando de console: libera os desafios futuros até recarregar a página.
+function liberarTodos() {
+  ultimo = PUZZLES.length;
+  listar();
+  return `${ultimo} desafios liberados na lista.`;
+}
+
 function carregar() {
   dia = Number($('lista').value);
   const p = puzzleDoDia(dia);
@@ -219,6 +247,10 @@ function carregar() {
   desenhar();
 }
 
+$('jogar').onclick = () => {
+  $('inicio').hidden = true;
+  $('jogo').hidden = false;
+};
 $('lista').onchange = carregar;
 $('reiniciar').onclick = () => {
   estado = puzzleDoDia(dia).estado;
