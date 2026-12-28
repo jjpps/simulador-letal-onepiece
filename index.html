@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino de lethal - One Piece TCG</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 720px; margin: 0 auto; padding: 16px; }
+  button, select { font: inherit; padding: 6px 12px; }
+  .carta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border: 1px solid #8886; border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+  .carta span { flex: 1; }
+  .rested { opacity: .5; }
+  #status { font-weight: bold; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<h1>Treino de lethal</h1>
+<label>Puzzle: <select id="lista"></select></label>
+<p id="dica"></p>
+<h2>Oponente</h2>
+<p id="oponente"></p>
+<p><small>A mão é oculta: garanta o lethal mesmo que toda carta, inclusive as compradas da Life, seja um counter de 2000.</small></p>
+<h2>Você</h2>
+<p id="don"></p>
+<div id="board"></div>
+<p id="status" role="status"></p>
+<button id="reiniciar">Reiniciar</button>
+<button id="solucao">Ver solução</button>
+<ol id="log" aria-live="polite"></ol>
+<pre id="resposta" style="white-space: pre-wrap"></pre>
+
+<script src="solver.js"></script>
+<script src="puzzles.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let estado;
+
+const descreverDefesa = (d) =>
+  [d.bloq >= 0 ? 'bloqueou' : '', d.usados.length ? `counter ${d.usados.join(' + ')}` : '']
+    .filter(Boolean).join(' e ') || 'não defendeu';
+
+function desenhar() {
+  const s = estado;
+  $('oponente').textContent =
+    `Life ${s.life} · Leader ${s.leader} · Blockers: ${s.blockers.map((b) => b.p).join(', ') || 'nenhum'}` +
+    ` · Cartas na mão: ${s.counters.length}`;
+  $('don').textContent = `DON!! disponível: ${s.don} (máximo 10)`;
+  const possiveis = acoes(s);
+  $('board').replaceChildren(...s.atk.map((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'carta' + (a.rested ? ' rested' : '');
+    const nome = document.createElement('span');
+    nome.textContent = `${a.nome}: ${a.p}${a.rested ? ' (rested)' : ''}`;
+    div.append(nome);
+    for (const [tipo, rotulo] of [['don', '+1 DON!!'], ['menos', '−1 DON!!'], ['atk', 'Atacar']]) {
+      const b = document.createElement('button');
+      b.textContent = rotulo;
+      b.disabled = tipo === 'menos'
+        ? a.rested || !a.don || s.venceu
+        : !possiveis.some((ac) => ac.tipo === tipo && ac.i === i);
+      b.onclick = () => jogar(tipo, i);
+      div.append(b);
+    }
+    return div;
+  }));
+  $('status').textContent = s.venceu ? 'Lethal! Você venceu.'
+    : vence(s) ? ''
+    : vence(recolher(s)) ? 'Com o DON!! onde está não há lethal. Use −1 DON!! para redistribuir.'
+    : 'O lethal não é mais possível. Reinicie e tente outra linha.';
+}
+
+function jogar(tipo, i) {
+  if (tipo !== 'atk') {
+    estado = mudarDon(estado, i, tipo === 'don' ? 1 : -1);
+  } else {
+    const a = estado.atk[i];
+    const d = responder(estado, i);
+    estado = atacar(estado, i, d);
+    const li = document.createElement('li');
+    li.textContent = `${a.nome} atacou com ${a.p}: oponente ${descreverDefesa(d)}.`;
+    $('log').append(li);
+  }
+  desenhar();
+}
+
+// Linha vencedora a partir do puzzle inicial, com o oponente respondendo como no jogo.
+function linhaVencedora(s) {
+  const passos = [];
+  while (!s.venceu) {
+    const ac = jogadaVencedora(s);
+    const a = s.atk[ac.i];
+    if (ac.tipo === 'don') {
+      passos.push(`+1 DON!! em ${a.nome} (${a.p + 1000})`);
+      s = anexarDon(s, ac.i);
+    } else {
+      const d = responder(s, ac.i);
+      passos.push(`Atacar com ${a.nome} (${a.p}): oponente ${descreverDefesa(d)}`);
+      s = atacar(s, ac.i, d);
+    }
+  }
+  return passos.map((p, n) => `${n + 1}. ${p}`).join('\n');
+}
+
+function carregar() {
+  const p = PUZZLES[$('lista').value];
+  estado = p.estado;
+  $('dica').textContent = p.dica;
+  $('log').replaceChildren();
+  $('resposta').textContent = '';
+  desenhar();
+}
+
+$('lista').append(...PUZZLES.map((p, i) => new Option(p.titulo, i)));
+$('lista').onchange = carregar;
+$('reiniciar').onclick = carregar;
+$('solucao').onclick = () => {
+  $('resposta').textContent = linhaVencedora(PUZZLES[$('lista').value].estado);
+};
+carregar();
+</script>
+</body>
+</html>
