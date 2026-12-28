@@ -13,21 +13,11 @@ function acoes(s) {
 }
 
 function anexarDon(s, i) {
-  return mudarDon(s, i, 1);
-}
-
-// n > 0 anexa DON!! ao atacante i; n < 0 devolve.
-function mudarDon(s, i, n) {
   return {
     ...s,
-    don: s.don - n,
-    atk: s.atk.map((a, j) => (j === i ? { ...a, p: a.p + n * 1000, don: (a.don || 0) + n } : a)),
+    don: s.don - 1,
+    atk: s.atk.map((a, j) => (j === i ? { ...a, p: a.p + 1000, don: (a.don || 0) + 1 } : a)),
   };
-}
-
-// Devolve o DON!! de quem ainda não atacou: como ainda não teve efeito, pode ser redistribuído.
-function recolher(s) {
-  return s.atk.reduce((acc, a, i) => (a.rested || !a.don ? acc : mudarDon(acc, i, -a.don)), s);
 }
 
 // Defesas que fazem sentido contra o atacante i, da mais barata para a mais cara:
@@ -90,7 +80,7 @@ function vence(s) {
 // Sem nenhuma, ainda segura o ataque se puder, em vez de perder na hora.
 function responder(s, i) {
   const lista = defesas(s, i);
-  return lista.find((d) => !vence(recolher(atacar(s, i, d))))
+  return lista.find((d) => !vence(atacar(s, i, d)))
     || lista.find((d) => !atacar(s, i, d).venceu)
     || lista[0];
 }
@@ -103,5 +93,5 @@ function jogadaVencedora(s) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { acoes, anexarDon, mudarDon, recolher, defesas, atacar, vence, responder, jogadaVencedora };
+  module.exports = { acoes, anexarDon, defesas, atacar, vence, responder, jogadaVencedora };
 }

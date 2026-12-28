@@ -7,6 +7,17 @@ const puzzle = (titulo, dica, e) => ({
   estado: { leader: 5000, don: 0, blockers: [], counters: [], venceu: false, ...e },
 });
 
+// '6d' = 6000 com Double Attack; '5u' = 5000 Unblockable. O primeiro é o Leader.
+const gerado = (titulo, dica, leader, life, don, blockers, cartas, atks) =>
+  puzzle(titulo, dica, {
+    leader, life, don, blockers: blockers.map((p) => ({ p })), counters: mao(cartas),
+    atk: atks.map((c, i) => {
+      const extra = c.endsWith('d') ? { da: true } : c.endsWith('u') ? { unb: true } : {};
+      const tag = extra.da ? ' (Double Attack)' : extra.unb ? ' (Unblockable)' : '';
+      return atk((i ? 'Character ' + 'ABCD'[i - 1] : 'Leader') + tag, parseInt(c, 10) * 1000, extra);
+    }),
+  });
+
 const PUZZLES = [
   puzzle('1. Contando hits', 'Life 2 pede 3 hits, e cada carta de Life que ele compra pode ser um counter.', {
     life: 2, don: 7,
@@ -33,6 +44,30 @@ const PUZZLES = [
       atk('Character C (Rush)', 4000),
     ],
   }),
+  gerado('6. Cerco total', 'Double Attack também entrega 2 cartas de uma vez.', 5000, 1, 3, [], 1, ['6', '3', '6d', '3']),
+  gerado('7. Pressão dupla', 'Double Attack também entrega 2 cartas de uma vez.', 5000, 2, 4, [], 1, ['5', '6d', '6']),
+  gerado('8. Muralha', 'Há um blocker no caminho. Double Attack também entrega 2 cartas de uma vez.', 5000, 0, 7, [5000], 3, ['5', '5', '2d', '4']),
+  gerado('9. Conta apertada', 'O Leader dele tem 6000. São 2 blockers: decida quem eles vão parar. Escolha a hora do Unblockable.', 6000, 1, 6, [5000,1000], 1, ['6', '5u', '7u', '4']),
+  gerado('10. Isca', 'São 2 blockers: decida quem eles vão parar. Escolha a hora do Unblockable.', 5000, 1, 6, [6000,3000], 0, ['5', '4u', '7', '2']),
+  gerado('11. Sem sobras', 'Há um blocker no caminho. Escolha a hora do Unblockable.', 5000, 1, 10, [5000], 1, ['5', '2', '6u']),
+  gerado('12. Linha fina', 'O Leader dele tem 6000.', 6000, 2, 9, [], 1, ['6', '4', '4', '7']),
+  gerado('13. Duas paredes', 'O Leader dele tem 6000. Double Attack também entrega 2 cartas de uma vez.', 6000, 1, 9, [], 3, ['5', '5', '2d', '5', '6d']),
+  gerado("14. Mão cheia", "O Leader dele tem 6000. São 2 blockers: decida quem eles vão parar. Escolha a hora do Unblockable.", 6000, 1, 9, [5000,3000], 1, ["6","5u","5d","4","3"]),
+  gerado('15. Ordem certa', 'O Leader dele tem 6000. São 2 blockers: decida quem eles vão parar. Escolha a hora do Unblockable.', 6000, 0, 5, [5000,6000], 1, ['5', '3u', '6', '3']),
+  gerado('16. Leader reforçado', 'O Leader dele tem 6000. Double Attack também entrega 2 cartas de uma vez. Escolha a hora do Unblockable.', 6000, 2, 9, [], 1, ['6', '2', '2u', '5d']),
+  gerado('17. Último DON!!', 'O Leader dele tem 6000. São 2 blockers: decida quem eles vão parar. Escolha a hora do Unblockable.', 6000, 0, 4, [5000,1000], 1, ['5', '4', '5', '5', '4u']),
+  gerado('18. Xeque', 'Há um blocker no caminho. Double Attack também entrega 2 cartas de uma vez.', 5000, 1, 10, [4000], 1, ['5', '3', '4d', '2']),
+  gerado('19. Tudo ou nada', 'Double Attack também entrega 2 cartas de uma vez.', 5000, 3, 8, [], 1, ['5', '2', '6', '7d', '4']),
+  gerado('20. Gear final', 'Há um blocker no caminho. Double Attack também entrega 2 cartas de uma vez.', 5000, 1, 6, [3000], 1, ['6', '6', '2', '3d', '3']),
 ];
 
-if (typeof module !== 'undefined') module.exports = PUZZLES;
+// Desafio diário: o #1 é o dia do lançamento, e o próximo libera às 23:59 (hora local).
+const INICIO = Date.UTC(2026, 11, 28);
+function numeroDoDia(agora) {
+  const d = new Date(agora.getTime() + 60000);
+  return Math.max(1, (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - INICIO) / 86400000 + 1);
+}
+// ponytail: depois do #20 a lista se repete; gerar mais puzzles quando isso incomodar.
+const puzzleDoDia = (n) => PUZZLES[(n - 1) % PUZZLES.length];
+
+if (typeof module !== 'undefined') module.exports = Object.assign(PUZZLES, { numeroDoDia, puzzleDoDia, INICIO });

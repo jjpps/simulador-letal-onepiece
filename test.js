@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { atacar, defesas, mudarDon, recolher, responder, vence } = require('./solver');
+const { atacar, defesas, responder, vence } = require('./solver');
 const PUZZLES = require('./puzzles');
 
 const base = (e) => ({ leader: 5000, don: 0, life: 0, blockers: [], counters: [], venceu: false, ...e });
@@ -27,11 +27,14 @@ const comprou = atacar(base({ life: 2, atk: [a(5000, { da: true }), a(5000)] }),
 assert.deepStrictEqual(comprou.counters, [2000, 2000]);
 assert(!vence(comprou));
 
-// DON!! devolvido volta ao estoque
-const com1 = mudarDon(PUZZLES[0].estado, 0, 1);
-assert.strictEqual(recolher(com1).don, PUZZLES[0].estado.don);
-
 for (const p of PUZZLES) assert(p.estado.don <= 10, `mais de 10 DON!!: ${p.titulo}`);
 for (const p of PUZZLES) assert(p.estado.counters.every((c) => c === 2000), `não é o pior caso: ${p.titulo}`);
 for (const p of PUZZLES) assert(vence(p.estado), `sem solução: ${p.titulo}`);
+assert.strictEqual(PUZZLES.length, 20);
+// desafio novo às 23:59 do horário local
+const { numeroDoDia } = PUZZLES;
+assert.strictEqual(numeroDoDia(new Date(2026, 11, 28, 12)), 1);
+assert.strictEqual(numeroDoDia(new Date(2026, 11, 28, 23, 58)), 1);
+assert.strictEqual(numeroDoDia(new Date(2026, 11, 28, 23, 59)), 2);
+assert.strictEqual(numeroDoDia(new Date(2027, 0, 1, 12)), 5);
 console.log('ok');

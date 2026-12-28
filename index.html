@@ -5,82 +5,188 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Treino de lethal - One Piece TCG</title>
 <style>
-  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-  body { max-width: 720px; margin: 0 auto; padding: 16px; }
-  button, select { font: inherit; padding: 6px 12px; }
-  .carta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border: 1px solid #8886; border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
-  .carta span { flex: 1; }
-  .rested { opacity: .5; }
-  #status { font-weight: bold; min-height: 1.5em; }
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  body { max-width: 1280px; margin: 0 auto; padding: 12px; background: #0d1220; color: #eef1f8; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  button, select { font: inherit; border-radius: 6px; border: 1px solid #ffffff40; background: #232c45; color: inherit; padding: 6px 12px; max-width: 100%; }
+  button:enabled { cursor: pointer; }
+  button:enabled:hover { background: #33406a; }
+  button:disabled { opacity: .35; }
+  .dica { color: #b8c0d8; }
+  .campo { border-radius: 14px; padding: 12px; margin: 10px 0; background: #16203a; border: 1px solid #ffffff1a; }
+  .campo.rival { background: #2a1724; }
+  .campo h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 8px; opacity: .7; }
+  .fileira { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: flex-start; }
+  .carta { width: 112px; height: 156px; box-sizing: border-box; border-radius: 10px; border: 3px solid #e8e2cf; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; box-shadow: 0 4px 10px #0008; transition: transform .2s; }
+  .carta.leader { background: linear-gradient(160deg, #c8374a, #5a1420); border-color: #f2c14e; }
+  .carta.character { background: linear-gradient(160deg, #2f7fd1, #14315c); }
+  .carta.blocker { background: linear-gradient(160deg, #3d9b6b, #123c2b); }
+  .carta.verso { border: 0; background: url(back-character.webp) center / cover, repeating-linear-gradient(45deg, #3a2f5c 0 8px, #2a2145 8px 16px); }
+  .carta.rested { transform: rotate(8deg); filter: grayscale(.8) brightness(.7); }
+  .poder { font-size: 1.25rem; font-weight: 800; text-shadow: 0 1px 3px #000; }
+  .nome { font-size: .75rem; font-weight: 600; }
+  .tags span { display: inline-block; font-size: .6rem; font-weight: 700; background: #f2c14e; color: #201a05; border-radius: 4px; padding: 1px 4px; margin: 1px; }
+  .donzinho { font-size: .7rem; min-height: 1em; color: #ffe08a; }
+  .slot { display: flex; flex-direction: column; gap: 6px; width: 112px; }
+  .slot button { padding: 4px; font-size: .8rem; }
+  .slot .atacar { background: #a3293b; font-weight: 700; }
+  .contadores { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 10px; }
+  .contadores span { background: #0006; border-radius: 99px; padding: 4px 12px; font-size: .9rem; }
+  #don { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  #don i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .6rem; font-weight: 800; border: 2px dashed #ffffff30; color: transparent; }
+  #don i.cheio { border: 2px solid #fff3; background: radial-gradient(#ffe08a, #d18b12); color: #3a2500; }
+  #status { font-weight: bold; min-height: 1.5em; text-align: center; font-size: 1.1rem; }
+  .acoes { display: flex; gap: 8px; justify-content: center; }
+  small { color: #b8c0d8; }
+  .mesa { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
+  .timeline { margin-top: 10px; max-height: calc(100vh - 40px); overflow-y: auto; position: sticky; top: 10px; }
+  .timeline ol { padding-left: 20px; font-size: .9rem; }
+  .timeline li { margin-bottom: 8px; }
+  .timeline pre { font: inherit; font-size: .85rem; }
+  @media (max-width: 800px) { .mesa { grid-template-columns: 1fr; } .timeline { position: static; max-height: none; } }
 </style>
 </head>
 <body>
-<h1>Treino de lethal</h1>
-<label>Puzzle: <select id="lista"></select></label>
-<p id="dica"></p>
-<h2>Oponente</h2>
-<p id="oponente"></p>
-<p><small>A mão é oculta: garanta o lethal mesmo que toda carta, inclusive as compradas da Life, seja um counter de 2000.</small></p>
-<h2>Você</h2>
-<p id="don"></p>
-<div id="board"></div>
+<header>
+  <h1>Treino de lethal</h1>
+  <label>Desafio: <select id="lista"></select></label>
+</header>
+<p><small>Um desafio novo por dia, às 23:59. Os anteriores ficam na lista para jogar ou refazer.</small></p>
+<p id="dica" class="dica"></p>
+<main class="mesa">
+<div>
+<section class="campo rival">
+  <h2>Oponente</h2>
+  <div id="oponente" class="contadores"></div>
+  <div id="mesa-rival" class="fileira"></div>
+</section>
+<section class="campo">
+  <h2>Você</h2>
+  <div id="board" class="fileira"></div>
+  <div id="don"></div>
+</section>
 <p id="status" role="status"></p>
-<button id="reiniciar">Reiniciar</button>
-<button id="solucao">Ver solução</button>
-<ol id="log" aria-live="polite"></ol>
-<pre id="resposta" style="white-space: pre-wrap"></pre>
+<div class="acoes">
+  <button id="reiniciar">Reiniciar</button>
+  <button id="solucao">Ver solução</button>
+</div>
+</div>
+<aside class="campo timeline">
+  <h2>Timeline</h2>
+  <ol id="log" aria-live="polite"></ol>
+  <pre id="resposta" style="white-space: pre-wrap"></pre>
+</aside>
+</main>
 
 <script src="solver.js"></script>
 <script src="puzzles.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 let estado;
+let dia;
+let hoje;
+
+// Progresso salvo no navegador: { [dia]: { chave, estado, log, resolvido } }
+const CHAVE_SALVA = 'letal:v1';
+let salvo = {};
+try { salvo = JSON.parse(localStorage.getItem(CHAVE_SALVA)) || {}; } catch {}
+
+function salvar() {
+  const log = $('log').children;
+  salvo[dia] = {
+    chave: JSON.stringify(puzzleDoDia(dia).estado),
+    estado,
+    log: Array.from(log, (li) => li.textContent),
+    resolvido: Boolean(salvo[dia]?.resolvido || estado.venceu),
+  };
+  try { localStorage.setItem(CHAVE_SALVA, JSON.stringify(salvo)); } catch {}
+}
+
+function item(texto) {
+  const li = document.createElement('li');
+  li.textContent = texto;
+  return li;
+}
+
+function listar() {
+  hoje = numeroDoDia(new Date());
+  $('lista').replaceChildren(...Array.from({ length: hoje }, (_, k) => {
+    const n = hoje - k;
+    const data = new Date(INICIO + (n - 1) * 86400000).toLocaleDateString('pt-BR', { timeZone: 'UTC', day: '2-digit', month: '2-digit' });
+    const nome = puzzleDoDia(n).titulo.replace(/^\d+\. /, '');
+    return new Option(`${salvo[n]?.resolvido ? '✅ ' : ''}#${n} · ${data} · ${nome}`, n);
+  }));
+  $('lista').value = dia;
+}
 
 const descreverDefesa = (d) =>
   [d.bloq >= 0 ? 'bloqueou' : '', d.usados.length ? `counter ${d.usados.join(' + ')}` : '']
     .filter(Boolean).join(' e ') || 'não defendeu';
 
+function el(tag, classe, texto, ...filhos) {
+  const e = document.createElement(tag);
+  e.className = classe;
+  e.textContent = texto;
+  if (filhos.length) e.append(...filhos);
+  return e;
+}
+
+function carta(tipo, nome, poder, tags = [], don = 0) {
+  return el('div', `carta ${tipo}`, '',
+    el('div', 'poder', poder),
+    el('div', 'tags', '', ...tags.map((x) => el('span', '', x))),
+    el('div', 'donzinho', don ? `+${don} DON!!` : ''),
+    el('div', 'nome', nome));
+}
+
 function desenhar() {
   const s = estado;
-  $('oponente').textContent =
-    `Life ${s.life} · Leader ${s.leader} · Blockers: ${s.blockers.map((b) => b.p).join(', ') || 'nenhum'}` +
-    ` · Cartas na mão: ${s.counters.length}`;
-  $('don').textContent = `DON!! disponível: ${s.don} (máximo 10)`;
+  $('oponente').replaceChildren(
+    el('span', '', `❤️ Life ${s.life}`),
+    el('span', '', `✋ Cartas na mão: ${s.counters.length}`),
+    el('span', '', `🛡️ Blockers: ${s.blockers.length}`));
+  $('mesa-rival').replaceChildren(
+    carta('leader', 'Leader rival', s.leader),
+    ...s.blockers.map((b) => carta('blocker', 'Character', b.p, ['BLOCKER'])),
+    ...s.counters.map(() => el('div', 'carta verso', '')));
+
   const possiveis = acoes(s);
   $('board').replaceChildren(...s.atk.map((a, i) => {
-    const div = document.createElement('div');
-    div.className = 'carta' + (a.rested ? ' rested' : '');
-    const nome = document.createElement('span');
-    nome.textContent = `${a.nome}: ${a.p}${a.rested ? ' (rested)' : ''}`;
-    div.append(nome);
-    for (const [tipo, rotulo] of [['don', '+1 DON!!'], ['menos', '−1 DON!!'], ['atk', 'Atacar']]) {
-      const b = document.createElement('button');
-      b.textContent = rotulo;
-      b.disabled = tipo === 'menos'
-        ? a.rested || !a.don || s.venceu
-        : !possiveis.some((ac) => ac.tipo === tipo && ac.i === i);
+    const tags = [a.da && 'DOUBLE ATTACK', a.unb && 'UNBLOCKABLE', a.nome.includes('(Rush)') && 'RUSH'].filter(Boolean);
+    const c = carta(i ? 'character' : 'leader', a.nome.replace(/ \(.*\)/, ''), a.p, tags, a.don);
+    if (a.rested) c.className += ' rested';
+    const slot = el('div', 'slot', '', c);
+    for (const [tipo, rotulo, classe] of [['atk', 'Atacar', 'atacar'], ['don', '+1 DON!!', '']]) {
+      const b = el('button', classe, rotulo);
+      b.disabled = !possiveis.some((ac) => ac.tipo === tipo && ac.i === i);
       b.onclick = () => jogar(tipo, i);
-      div.append(b);
+      slot.append(b);
     }
-    return div;
+    return slot;
   }));
+
+  // 10 fichas: as acesas são o DON!! que ainda dá para anexar
+  $('don').title = `DON!! disponível: ${s.don} de no máximo 10`;
+  $('don').replaceChildren(...Array.from({ length: 10 }, (_, n) => el('i', n < s.don ? 'cheio' : '', 'DON')),
+    el('b', '', ` ${s.don} ${s.don === 1 ? 'disponível' : 'disponíveis'}`));
   $('status').textContent = s.venceu ? 'Lethal! Você venceu.'
     : vence(s) ? ''
-    : vence(recolher(s)) ? 'Com o DON!! onde está não há lethal. Use −1 DON!! para redistribuir.'
     : 'O lethal não é mais possível. Reinicie e tente outra linha.';
 }
 
 function jogar(tipo, i) {
-  if (tipo !== 'atk') {
-    estado = mudarDon(estado, i, tipo === 'don' ? 1 : -1);
+  if (tipo === 'don') {
+    estado = anexarDon(estado, i);
   } else {
     const a = estado.atk[i];
     const d = responder(estado, i);
     estado = atacar(estado, i, d);
-    const li = document.createElement('li');
-    li.textContent = `${a.nome} atacou com ${a.p}: oponente ${descreverDefesa(d)}.`;
-    $('log').append(li);
+    $('log').append(item(`${a.nome} atacou com ${a.p}: oponente ${descreverDefesa(d)}.`));
   }
+  const primeiraVitoria = estado.venceu && !salvo[dia]?.resolvido;
+  salvar();
+  if (primeiraVitoria) listar();
   desenhar();
 }
 
@@ -103,20 +209,32 @@ function linhaVencedora(s) {
 }
 
 function carregar() {
-  const p = PUZZLES[$('lista').value];
-  estado = p.estado;
+  dia = Number($('lista').value);
+  const p = puzzleDoDia(dia);
+  const s = salvo[dia]?.chave === JSON.stringify(p.estado) ? salvo[dia] : null;
+  estado = s ? s.estado : p.estado;
   $('dica').textContent = p.dica;
-  $('log').replaceChildren();
+  $('log').replaceChildren(...(s ? s.log : []).map(item));
   $('resposta').textContent = '';
   desenhar();
 }
 
-$('lista').append(...PUZZLES.map((p, i) => new Option(p.titulo, i)));
 $('lista').onchange = carregar;
-$('reiniciar').onclick = carregar;
-$('solucao').onclick = () => {
-  $('resposta').textContent = linhaVencedora(PUZZLES[$('lista').value].estado);
+$('reiniciar').onclick = () => {
+  estado = puzzleDoDia(dia).estado;
+  $('log').replaceChildren();
+  $('resposta').textContent = '';
+  salvar();
+  desenhar();
 };
+$('solucao').onclick = () => {
+  $('resposta').textContent = linhaVencedora(puzzleDoDia(dia).estado);
+};
+// com a página aberta na virada do dia, o desafio novo aparece na lista
+setInterval(() => { if (numeroDoDia(new Date()) !== hoje) listar(); }, 30000);
+
+dia = numeroDoDia(new Date());
+listar();
 carregar();
 </script>
 </body>

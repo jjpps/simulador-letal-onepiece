@@ -2,6 +2,6 @@
 
 Jogue: https://jjpps.github.io/simulador-letal-onepiece/
 
-Puzzles para achar o lethal. A mão do oponente é oculta e vale o pior caso: toda carta é um counter de 2000.
+Um desafio de lethal por dia (novo às 23:59), com o progresso salvo no navegador. A mão do oponente é oculta e vale o pior caso: toda carta é um counter de 2000.
 
 Para rodar localmente, abra `index.html`. Testes: `node test.js`.
